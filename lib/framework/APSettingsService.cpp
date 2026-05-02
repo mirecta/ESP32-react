@@ -42,30 +42,45 @@ void APSettingsService::manageAP() {
 
 void APSettingsService::startAP() {
   Serial.println("Starting software access point");
+  WiFiMode_t currentMode = WiFi.getMode();
+  if (currentMode == WIFI_STA) {
+    WiFi.mode(WIFI_AP_STA);
+  } else {
+    WiFi.mode(WIFI_AP);
+  }
   WiFi.softAP(_settings.ssid.c_str(), _settings.password.c_str());
-  if (!_dnsServer) {
+  
+  // Ensure softAP network is fully up before querying IP and starting DNS
+  delay(500); 
+
+  if (!_dnsServerStarted) {
     IPAddress apIp = WiFi.softAPIP();
     Serial.print("Starting captive portal on ");
     Serial.println(apIp);
-    _dnsServer = new DNSServer;
-    _dnsServer->start(DNS_PORT, "*", apIp);
+    _dnsServer.setErrorReplyCode(DNSReplyCode::NoError);
+    _dnsServerStarted = _dnsServer.start(DNS_PORT, "*", apIp);
   }
 }
 
 void APSettingsService::stopAP() {
-  if (_dnsServer) {
+  if (_dnsServerStarted) {
     Serial.println("Stopping captive portal");
-    _dnsServer->stop();
-    delete _dnsServer;
-    _dnsServer = nullptr;
+    _dnsServer.stop();
+    _dnsServerStarted = false;
   }
   Serial.println("Stopping software access point");
+  WiFiMode_t currentMode = WiFi.getMode();
+  if (currentMode == WIFI_AP_STA) {
+    WiFi.mode(WIFI_STA);
+  } else {
+    WiFi.mode(WIFI_OFF);
+  }
   WiFi.softAPdisconnect(true);
 }
 
 void APSettingsService::handleDNS() {
-  if (_dnsServer) {
-    _dnsServer->processNextRequest();
+  if (_dnsServerStarted) {
+    _dnsServer.processNextRequest();
   }
 }
 

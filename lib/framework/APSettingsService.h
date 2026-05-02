@@ -44,7 +44,8 @@ class APSettingsService : public AdminSettingsService<APSettings> {
   unsigned long _lastManaged;
 
   // for the captive portal
-  DNSServer* _dnsServer;
+  DNSServer _dnsServer;
+  bool _dnsServerStarted = false;
 
   void reconfigureAP();
   void manageAP();

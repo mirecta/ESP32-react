@@ -50,7 +50,7 @@ class AsyncJsonWebHandler : public AsyncWebHandler {
     _onRequest = fn;
   }
 
-  virtual bool canHandle(AsyncWebServerRequest* request) override final {
+  virtual bool canHandle(AsyncWebServerRequest* request) const override final {
     if (!_onRequest)
       return false;
 
@@ -63,7 +63,6 @@ class AsyncJsonWebHandler : public AsyncWebHandler {
     if (!request->contentType().equalsIgnoreCase(ASYNC_JSON_REQUEST_MIMETYPE))
       return false;
 
-    request->addInterestingHeader("ANY");
     return true;
   }
 
@@ -84,7 +83,7 @@ class AsyncJsonWebHandler : public AsyncWebHandler {
 
     // parse JSON and if possible handle the request
     if (request->_tempObject) {
-      DynamicJsonDocument jsonDocument(_maxContentLength);
+      JsonDocument jsonDocument;
       DeserializationError error = deserializeJson(jsonDocument, (uint8_t*)request->_tempObject);
       if (error == DeserializationError::Ok) {
         _onRequest(request, jsonDocument);
@@ -123,7 +122,7 @@ class AsyncJsonWebHandler : public AsyncWebHandler {
     }
   }
 
-  virtual bool isRequestHandlerTrivial() override final {
+  virtual bool isRequestHandlerTrivial() const override final {
     return _onRequest ? false : true;
   }
 };

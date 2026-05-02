@@ -19,9 +19,8 @@ class AsyncJsonCallbackResponse : public AsyncJsonResponse {
 
  public:
   AsyncJsonCallbackResponse(AsyncJsonCallback callback,
-                            bool isArray = false,
-                            size_t maxJsonBufferSize = DYNAMIC_JSON_DOCUMENT_SIZE) :
-      AsyncJsonResponse(isArray, maxJsonBufferSize),
+                            bool isArray = false) :
+      AsyncJsonResponse(isArray),
       _callback{callback} {
   }
 

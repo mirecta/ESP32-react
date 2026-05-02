@@ -2,34 +2,26 @@
 
 WiFiSettingsService::WiFiSettingsService(AsyncWebServer* server, FS* fs, SecurityManager* securityManager) :
     AdminSettingsService(server, fs, securityManager, WIFI_SETTINGS_SERVICE_PATH, WIFI_SETTINGS_FILE) {
-  // We want the device to come up in opmode=0 (WIFI_OFF), when erasing the flash this is not the default.
-  // If needed, we save opmode=0 before disabling persistence so the device boots with WiFi disabled in the future.
-  if (WiFi.getMode() != WIFI_OFF) {
-    WiFi.mode(WIFI_OFF);
-  }
-
-  // Disable WiFi config persistance and auto reconnect
-  WiFi.persistent(false);
-  WiFi.setAutoReconnect(false);
-#ifdef ESP32
-  // Init the wifi driver on ESP32
-  WiFi.mode(WIFI_MODE_MAX);
-  WiFi.mode(WIFI_MODE_NULL);
-  WiFi.onEvent(
-      std::bind(&WiFiSettingsService::onStationModeDisconnected, this, std::placeholders::_1, std::placeholders::_2),
-      WiFiEvent_t::SYSTEM_EVENT_STA_DISCONNECTED);
-  WiFi.onEvent(std::bind(&WiFiSettingsService::onStationModeStop, this, std::placeholders::_1, std::placeholders::_2),
-               WiFiEvent_t::SYSTEM_EVENT_STA_STOP);
-#elif defined(ESP8266)
-  _onStationModeDisconnectedHandler = WiFi.onStationModeDisconnected(
-      std::bind(&WiFiSettingsService::onStationModeDisconnected, this, std::placeholders::_1));
-#endif
 }
 
 WiFiSettingsService::~WiFiSettingsService() {
 }
 
 void WiFiSettingsService::begin() {
+  // Disable WiFi config persistance and auto reconnect
+  WiFi.persistent(false);
+  WiFi.setAutoReconnect(false);
+#ifdef ESP32
+  // Init the wifi driver on ESP32
+  WiFi.onEvent(
+      std::bind(&WiFiSettingsService::onStationModeDisconnected, this, std::placeholders::_1, std::placeholders::_2),
+      ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
+  WiFi.onEvent(std::bind(&WiFiSettingsService::onStationModeStop, this, std::placeholders::_1, std::placeholders::_2),
+               ARDUINO_EVENT_WIFI_STA_STOP);
+#elif defined(ESP8266)
+  _onStationModeDisconnectedHandler = WiFi.onStationModeDisconnected(
+      std::bind(&WiFiSettingsService::onStationModeDisconnected, this, std::placeholders::_1));
+#endif
   SettingsService::begin();
   reconfigureWiFiConnection();
 }
@@ -143,7 +135,7 @@ void WiFiSettingsService::manageSTA() {
 
 #ifdef ESP32
 void WiFiSettingsService::onStationModeDisconnected(WiFiEvent_t event, WiFiEventInfo_t info) {
-  WiFi.disconnect(true);
+  // Do not call WiFi.disconnect() here, it causes lwip mbox panic
 }
 void WiFiSettingsService::onStationModeStop(WiFiEvent_t event, WiFiEventInfo_t info) {
   if (_stopping) {

@@ -30,13 +30,12 @@ class NTPSettings {
   String tzFormat;
   String server;
 };
-
 class NTPSettingsService : public AdminSettingsService<NTPSettings> {
  public:
   NTPSettingsService(AsyncWebServer* server, FS* fs, SecurityManager* securityManager);
-  ~NTPSettingsService();
-
+  void begin();
   void loop();
+  ~NTPSettingsService();
 
  protected:
   void readFromJsonObject(JsonObject& root);

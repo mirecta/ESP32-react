@@ -21,6 +21,7 @@
 class WiFiStatus {
  public:
   WiFiStatus(AsyncWebServer* server, SecurityManager* securityManager);
+  void begin();
 
  private:
 #ifdef ESP32

@@ -1,27 +1,33 @@
 #include <OTASettingsService.h>
-
 OTASettingsService::OTASettingsService(AsyncWebServer* server, FS* fs, SecurityManager* securityManager) :
     AdminSettingsService(server, fs, securityManager, OTA_SETTINGS_SERVICE_PATH, OTA_SETTINGS_FILE) {
+}
+
+OTASettingsService::~OTASettingsService() {}
+
+void OTASettingsService::begin() {
 #ifdef ESP32
   WiFi.onEvent(std::bind(&OTASettingsService::onStationModeGotIP, this, std::placeholders::_1, std::placeholders::_2),
-               WiFiEvent_t::SYSTEM_EVENT_STA_GOT_IP);
+               ARDUINO_EVENT_WIFI_STA_GOT_IP);
 #elif defined(ESP8266)
   _onStationModeGotIPHandler =
       WiFi.onStationModeGotIP(std::bind(&OTASettingsService::onStationModeGotIP, this, std::placeholders::_1));
 #endif
-}
-
-OTASettingsService::~OTASettingsService() {
+  SettingsService::begin();
 }
 
 void OTASettingsService::loop() {
+  if (_reconfigureOTA) {
+    _reconfigureOTA = false;
+    configureArduinoOTA();
+  }
   if ( _settings.enabled && _arduinoOTA) {
     _arduinoOTA->handle();
   }
 }
 
 void OTASettingsService::onConfigUpdated() {
-  configureArduinoOTA();
+  _reconfigureOTA = true;
 }
 
 void OTASettingsService::readFromJsonObject(JsonObject& root) {
@@ -72,10 +78,10 @@ void OTASettingsService::configureArduinoOTA() {
 }
 #ifdef ESP32
 void OTASettingsService::onStationModeGotIP(WiFiEvent_t event, WiFiEventInfo_t info) {
-  configureArduinoOTA();
+  _reconfigureOTA = true;
 }
 #elif defined(ESP8266)
 void OTASettingsService::onStationModeGotIP(const WiFiEventStationModeGotIP& event) {
-  configureArduinoOTA();
+  _reconfigureOTA = true;
 }
 #endif

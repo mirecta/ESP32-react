@@ -1,0 +1,43 @@
+#include <Arduino.h>
+#include <WiFi.h>
+#include <ESPAsyncWebServer.h>
+
+#define SERIAL_BAUD_RATE 115200
+
+AsyncWebServer* server;
+
+void setup() {
+  Serial.begin(SERIAL_BAUD_RATE);
+  delay(3000); // Wait for serial monitor
+
+  Serial.println("\n\n--- ESP32 Minimal AsyncWebServer Test ---");
+
+  // 1. Initialize WiFi stack which in turn boots the LwIP TCP/IP task.
+  // The "Invalid mbox" error happens if AsyncWebServer tries to create
+  // a TCP socket before the ESP32 LwIP task is running.
+  Serial.println("1. Initializing WiFi hardware...");
+  WiFi.mode(WIFI_STA);
+  WiFi.disconnect(); // Ensure it's not trying to auto-reconnect to bad credentials
+
+  // Actually connect to a dummy network to force the TCP/IP stack to boot fully.
+  // In modern ESP32 cores, LwIP is initialized lazily.
+  Serial.println("2. Forcing TCP/IP stack initialization...");
+  WiFi.begin("dummy_ssid", "dummy_password");
+  delay(1000); // Give it a moment to spin up the RTOS tasks
+
+  Serial.println("3. Instantiating AsyncWebServer...");
+  server = new AsyncWebServer(80);
+
+  server->on("/", HTTP_GET, [](AsyncWebServerRequest *request){
+    request->send(200, "text/plain", "Hello from ESP32");
+  });
+
+  Serial.println("4. Starting AsyncWebServer (server->begin)...");
+  server->begin();
+
+  Serial.println("--- Server started successfully! No Panic! ---");
+}
+
+void loop() {
+  delay(1000);
+}
