@@ -84,13 +84,13 @@ class SettingsService : public SettingsPersistence {
   }
 
   void fetchAsString(String& config) {
-    DynamicJsonDocument jsonDocument(MAX_SETTINGS_SIZE);
+    JsonDocument jsonDocument;
     fetchAsDocument(jsonDocument);
     serializeJson(jsonDocument, config);
   }
 
   void updateFromString(String& config) {
-    DynamicJsonDocument jsonDocument(MAX_SETTINGS_SIZE);
+    JsonDocument jsonDocument;
     deserializeJson(jsonDocument, config);
     updateFromDocument(jsonDocument);
   }
@@ -122,7 +122,7 @@ class SettingsService : public SettingsPersistence {
 
   virtual void fetchConfig(AsyncWebServerRequest* request) {
     // handle the request
-    AsyncJsonResponse* response = new AsyncJsonResponse(false, MAX_SETTINGS_SIZE);
+    AsyncJsonResponse* response = new AsyncJsonResponse(false);
     JsonObject jsonObject = response->getRoot();
     writeToJsonObject(jsonObject);
     response->setLength();
@@ -138,7 +138,7 @@ class SettingsService : public SettingsPersistence {
 
       // write settings back with a callback to reconfigure the wifi
       AsyncJsonCallbackResponse* response =
-          new AsyncJsonCallbackResponse([this]() { callUpdateHandlers(); }, false, MAX_SETTINGS_SIZE);
+          new AsyncJsonCallbackResponse([this]() { callUpdateHandlers(); }, false);
       JsonObject jsonObject = response->getRoot();
       writeToJsonObject(jsonObject);
       response->setLength();

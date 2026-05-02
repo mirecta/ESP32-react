@@ -26,13 +26,12 @@ class OTASettings {
   int port;
   String password;
 };
-
 class OTASettingsService : public AdminSettingsService<OTASettings> {
  public:
   OTASettingsService(AsyncWebServer* server, FS* fs, SecurityManager* securityManager);
-  ~OTASettingsService();
-
+  void begin();
   void loop();
+  ~OTASettingsService();
 
  protected:
   void onConfigUpdated();
@@ -41,6 +40,7 @@ class OTASettingsService : public AdminSettingsService<OTASettings> {
 
  private:
   ArduinoOTAClass* _arduinoOTA;
+  bool _reconfigureOTA = false;
 
   void configureArduinoOTA();
 #ifdef ESP32

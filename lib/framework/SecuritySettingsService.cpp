@@ -28,9 +28,9 @@ void SecuritySettingsService::writeToJsonObject(JsonObject& root) {
   root["jwt_secret"] = _jwtHandler.getSecret();
 
   // users
-  JsonArray users = root.createNestedArray("users");
+  JsonArray users = root["users"].to<JsonArray>();
   for (User _user : _settings.users) {
-    JsonObject user = users.createNestedObject();
+    JsonObject user = users.add<JsonObject>();
     user["username"] = _user.username;
     user["password"] = _user.password;
     user["admin"] = _user.admin;
@@ -39,7 +39,7 @@ void SecuritySettingsService::writeToJsonObject(JsonObject& root) {
 
 
 Authentication SecuritySettingsService::authenticateRequest(AsyncWebServerRequest *request) {
-  AsyncWebHeader *authorizationHeader = request->getHeader(AUTHORIZATION_HEADER);
+  const AsyncWebHeader *authorizationHeader = request->getHeader(AUTHORIZATION_HEADER);
   if (authorizationHeader) {
     String value = authorizationHeader->value();
     if (value.startsWith(AUTHORIZATION_HEADER_PREFIX)) {
@@ -51,7 +51,7 @@ Authentication SecuritySettingsService::authenticateRequest(AsyncWebServerReques
 }
 
 Authentication SecuritySettingsService::authenticateJWT(String jwt) {
-  DynamicJsonDocument payloadDocument(MAX_JWT_SIZE);
+  JsonDocument payloadDocument;
   _jwtHandler.parseJWT(jwt, payloadDocument);
   if (payloadDocument.is<JsonObject>()) {
     JsonObject parsedPayload = payloadDocument.as<JsonObject>();
@@ -80,14 +80,14 @@ inline void populateJWTPayload(JsonObject &payload, User *user) {
 }
 
 boolean SecuritySettingsService::validatePayload(JsonObject &parsedPayload, User *user) {
-  DynamicJsonDocument _jsonDocument(MAX_JWT_SIZE);
+  JsonDocument _jsonDocument;
   JsonObject payload = _jsonDocument.to<JsonObject>();
   populateJWTPayload(payload, user);
   return payload == parsedPayload;
 }
 
 String SecuritySettingsService::generateJWT(User *user) {
-  DynamicJsonDocument _jsonDocument(MAX_JWT_SIZE);
+  JsonDocument _jsonDocument;
   JsonObject payload = _jsonDocument.to<JsonObject>();
   populateJWTPayload(payload, user);
   return _jwtHandler.buildJWT(payload);

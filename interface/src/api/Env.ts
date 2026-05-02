@@ -1,4 +1,4 @@
-export const PROJECT_NAME = process.env.REACT_APP_PROJECT_NAME!;
-export const PROJECT_PATH = process.env.REACT_APP_PROJECT_PATH!;
-export const ENDPOINT_ROOT = process.env.REACT_APP_ENDPOINT_ROOT!;
-export const ENDPOINT_WS = process.env.REACT_APP_ENDPOINT_WS!;
+export const PROJECT_NAME = import.meta.env.REACT_APP_PROJECT_NAME!;
+export const PROJECT_PATH = import.meta.env.REACT_APP_PROJECT_PATH!;
+export const ENDPOINT_ROOT = import.meta.env.REACT_APP_ENDPOINT_ROOT!;
+export const ENDPOINT_WS = import.meta.env.REACT_APP_ENDPOINT_WS!;

@@ -27,7 +27,7 @@ class SettingsPersistence {
 
   bool writeToFS() {
     // create and populate a new json object
-    DynamicJsonDocument jsonDocument = DynamicJsonDocument(MAX_SETTINGS_SIZE);
+    JsonDocument jsonDocument;
     JsonObject root = jsonDocument.to<JsonObject>();
     writeToJsonObject(root);
 
@@ -54,7 +54,7 @@ class SettingsPersistence {
       // We never expect the config file to get very large, so cap it.
       size_t size = configFile.size();
       if (size <= MAX_SETTINGS_SIZE) {
-        DynamicJsonDocument jsonDocument = DynamicJsonDocument(MAX_SETTINGS_SIZE);
+        JsonDocument jsonDocument;
         DeserializationError error = deserializeJson(jsonDocument, configFile);
         if (error == DeserializationError::Ok && jsonDocument.is<JsonObject>()) {
           JsonObject root = jsonDocument.as<JsonObject>();
@@ -80,7 +80,7 @@ class SettingsPersistence {
   // We assume the readFromJsonObject supplies sensible defaults if an empty object
   // is supplied, this virtual function allows that to be changed.
   virtual void applyDefaultConfig() {
-    DynamicJsonDocument jsonDocument = DynamicJsonDocument(MAX_SETTINGS_SIZE);
+    JsonDocument jsonDocument;
     JsonObject root = jsonDocument.to<JsonObject>();
     readFromJsonObject(root);
   }

@@ -39,16 +39,16 @@ ESP8266React::ESP8266React(AsyncWebServer* server, FS* fs) :
       });
 #else
   // Serve static resources from /www/
-  server->serveStatic("/js/", SPIFFS, "/www/js/");
-  server->serveStatic("/css/", SPIFFS, "/www/css/");
-  server->serveStatic("/fonts/", SPIFFS, "/www/fonts/");
-  server->serveStatic("/app/", SPIFFS, "/www/app/");
-  server->serveStatic("/favicon.ico", SPIFFS, "/www/favicon.ico");
+  server->serveStatic("/js/", LittleFS, "/www/js/");
+  server->serveStatic("/css/", LittleFS, "/www/css/");
+  server->serveStatic("/fonts/", LittleFS, "/www/fonts/");
+  server->serveStatic("/app/", LittleFS, "/www/app/");
+  server->serveStatic("/favicon.ico", LittleFS, "/www/favicon.ico");
   // Serving all other get requests with "/www/index.htm"
   // OPTIONS get a straight up 200 response
   server->onNotFound([](AsyncWebServerRequest* request) {
     if (request->method() == HTTP_GET) {
-      request->send(SPIFFS, "/www/index.html");
+      request->send(LittleFS, "/www/index.html");
     } else if (request->method() == HTTP_OPTIONS) {
       request->send(200);
     } else {
@@ -66,11 +66,13 @@ ESP8266React::ESP8266React(AsyncWebServer* server, FS* fs) :
 }
 
 void ESP8266React::begin() {
+  WiFi.mode(WIFI_OFF);
   _securitySettingsService.begin();
   _wifiSettingsService.begin();
   _apSettingsService.begin();
   _ntpSettingsService.begin();
   _otaSettingsService.begin();
+  _wifiStatus.begin();
 }
 
 void ESP8266React::loop() {
